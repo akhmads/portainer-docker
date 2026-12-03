@@ -1,0 +1,35 @@
+# Portainer CE: UI untuk mengelola container Docker di host ini.
+# Mengikuti pola ~/docker-local. Setelan opsional (port, tag image) ada di
+# file .env; tanpa .env pun nilai default di bawah sudah jalan.
+#   cp .env.example .env
+#
+# Jalankan:   docker compose up -d
+# UI:         http://localhost:9000
+
+services:
+  portainer:
+    image: 'portainer/portainer-ce:${PORTAINER_TAG:-latest}'
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - '${PORTAINER_PORT:-9000}:9000'
+      # Aktifkan kalau ingin akses lewat HTTPS (sertifikat self-signed bawaan):
+      # - '${PORTAINER_HTTPS_PORT:-9443}:9443'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - laravel_network
+
+networks:
+  # Network yang sama dengan service di ~/docker-local.
+  # Buat sekali kalau belum ada: docker network create laravel_network
+  laravel_network:
+    external: true
+
+volumes:
+  # Dipakai ulang dari instalasi Portainer yang sudah ada (user, endpoint,
+  # setting tetap utuh). 'name' dikunci supaya compose TIDAK membuat volume
+  # baru berprefiks nama project (portainer_portainer_data).
+  portainer_data:
+    name: portainer_data
