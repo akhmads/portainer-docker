@@ -18,14 +18,10 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer_data:/data
-    networks:
-      - laravel_network
-
-networks:
-  # Network yang sama dengan service di ~/docker-local.
-  # Buat sekali kalau belum ada: docker network create laravel_network
-  laravel_network:
-    external: true
+    # Sengaja tidak memakai network external (mis. laravel_network): Portainer
+    # bicara ke Docker lewat docker.sock, jadi tidak perlu satu network dengan
+    # container lain. Compose memakai network default project-nya sendiri,
+    # sehingga file ini jalan di host mana pun tanpa persiapan.
 
 volumes:
   # Dipakai ulang dari instalasi Portainer yang sudah ada (user, endpoint,
